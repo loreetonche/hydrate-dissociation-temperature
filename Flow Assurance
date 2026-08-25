@@ -1,0 +1,105 @@
+import math
+compctes={
+'metano':[1.636,0,0,31.6621,-49.3534,0.00000531,0,0,0.128525,-0.78338,0,0,0,-5.3569,0,-0.00000023,-0.00000002,0],
+'etano':[6.41934,0,0,-290.83,2629.1,0,0,0.00000009,0.129759,-1.19703,-84600,-71.0352,0.596404,-4.7437,78200,0,0,0],
+'propano':[-7.8499,0,0,47.056,0,-0.00000117,0.0007145,0,0,0.12348,16690,0,0.23319,0,-44800,0.0000055,0,0],
+'isobutano':[-2.17137,0,0,0,0,0,0.001254,0.00000001,0.166097,-2.75945,0,0,0,0,-884,0,-0.00000057,-0.00000001],
+'n-butano':[37.211,0.86564,0,732.2,0,0,0,0.00000937,-1.07657,0,0,-66.221,0,0,917000,0,0.00000498,-0.00000126],
+'isopentano':[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+'n-pentano':[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+'n-hexano':[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+'n-heptano':[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+'n-octano':[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+'n-nonano':[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+'n-decano':[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+'CO2':[9.0242,0,0,-207.033,0,0.0000466,-0.00699,0.00000289,-0.00622,0,0,0,0.27098,0,0,0.0000882,0.00000255,0],
+'H2S':[-4.7071,0.061982,0,82.627,0,-0.00000739,0,0,0.240869,-0.64405,0,0,0,-12.704,0,-0.00000130,0,0],
+'SO2':[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+'H2':[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+'O2':[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+'N2':[1.78857,0,-0.001356,-6.187,0,0,0.000000250,0,0,0,0,0,0,5870000,0,0.0000000100,0.000000110],
+'HCL':[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+}#diccionario en donde: keys=componentes y value=lista de las constantes para cada componente
+flag=True#bandera utilizada para encontar la temperatura de disociacion
+ctes=[]#lista para almacenar las constantes de un componente en especifico
+comps=[]#lista utilizada para almacenar los componentes de la mezcla ingresados por el usuario
+kcs=[]#lista utilizada para almacenar los valores del polinomio para cada componente
+zis=[]#lista utilizada para almacenar las fracciones mol de los componentes
+sumer=0#acumulador para determinar el criterio
+iter=0#iteraciones para el numero de puntos (p,t) a evaluar
+presiones=[]#lista para almacenar las presiones ingresadas
+tempdis=[]#lista para almacenar las temperaturas de disociacion resultantes
+n=int(input('¿Cuál es el numero de componentes de la mezcla?\n'))
+for i in range(0,n):#ciclo para almacenar las fracciones mol
+    zi=float(input('Ingresa la fraccion mol del componente '  + str(i+1) + "?\n"))
+    zis.append(zi)
+print("Datos ingresados:")
+print(zis)
+for i in range(0,n):#ciclo para almacenar los componentes de la mezcla
+    comp=input('Ingresa el componente '+  str(i+1) + "?\n")
+    comps.append(comp)
+print("Datos ingresados:")
+print(comps)
+puntos=int(input("Ingresa el numero de puntos (p,t) que quieres evaluar\n"))
+while iter<puntos:#ciclo que permite evaluar n cantidad de puntos(p,t)
+    elecp=int(input("¿Qué unidades tiene la presión " +  str(iter+1) + "? 1)Mpa 2)psi\n"))
+    preprev=float(input("Ingresa la presion de operación\n"))
+    if elecp==1 and preprev>6.9:#restriccion del metodo k
+        print("El método K esta restringido a presiones menores de 5.9 MPa u 855.72 psi")
+        break
+    elif elecp==2 and preprev>1000:
+        print("El método K esta restringido a presiones menores de 5.9 MPa u 855.72 psi")
+        break
+    else:
+        if elecp==1:#conversion MPa a psi
+            pres=round(preprev*145.038,1)
+        elif elecp==2:
+            pres=preprev
+        elect=int(input("Que unidades tiene la temperatura "+  str(iter+1) + "? 1)ºC 2)ºF\n"))
+        temprev=float(input("Ingresa la temperatura adivinada\n"))
+        if elect==1:#conversion ºC a ºF
+            temp=(1.8*temprev)+32
+        else:
+            temp=temprev
+        while flag:#ciclo que permite determinar la temperatura de disociacion a determinada presion
+            #print(temp)
+            #print(pres)
+            natural_log = math.log(pres / temp)
+            for componente,constantes in compctes.items():#busqueda de keys,values en el diccionario
+                if componente in comps:#si el componente del diccionario se encuentra en la lista de componentes ingresados por el usuario
+                    for comp in comps:#para cada componente ingresado por el usuario en la lista de componentes de la mezcla
+                        for constante in constantes:#extraccion de valores del diccionario para almacenarlos en una lista
+                            ctes.append(constante)
+                        #calculo del polinomio
+                        kc=ctes[0]+(ctes[1]*temp)+(ctes[2]*pres)+(ctes[3]*(temp**(-1)))+(ctes[4]/pres)+(ctes[5]*pres*temp)+(ctes[6]*(temp**2))+(ctes[7]*pres**2)+(ctes[8]*(pres/temp))+(ctes[9]*natural_log)+(ctes[10]*pres**-2)+(ctes[11]*(temp/pres))+(ctes[12]*(temp**2/pres))+(ctes[13]*(pres/temp**2))+(ctes[14]*(temp/pres**3))+(ctes[15]*temp**3)+(ctes[16]*(pres**3/temp**2))+(ctes[17]*temp**4)
+                        ctes.clear()#se vacia la lista que almacena las constantes
+                        kcs.append(kc)#se adjunta el valor del polinomio para determinado componente a la lista
+                        break
+            for i in range(0,n):#calculo del criterio
+                crit=(zis[i]/kcs[i])
+                sumer=sumer+crit#sumatoria
+            #comparacion del valor de la sumatoria
+            if sumer<0.98 :
+                temp=temp-0.5#como criterio<1,se disminuye la temperatura para la siguiente iteracion
+                kcs.clear()#se vacia la lista que almacena el valor del polinomio para cada componente
+                sumer=0#el criterio se restablece en 0
+                flag = True
+            elif sumer>1.02:
+                temp=temp+0.5#como criterio>1, se aumenta la temperatura para la siguiente iteracion
+                kcs.clear()
+                sumer=0
+                flag = True#indica que se debe volver a iterar
+            else:
+                flag=False#cambio de valor de la bandera para salir del ciclo
+                temp=round((temp-32)/1.8 , 4)#conversion de la temperatura en ºF a ºC
+                error=abs(1-sumer) #cálculo del error
+        #print("La temperatura de disociacion de hidratos aproximada es ",temp,"ºC, con un error de ",error)
+        iter=iter+1#acumulador de iteraciones para el numero de puntos a evaluar
+        flag=True#se restablece el valor de la bandera para ingresar otros valores de p y t y que el ciclo que encuentra la temperatura de disociacion se lleve a cabo
+        tempdis.append(temp)#se guardan los valores de temperatura para imprimirlos
+        presiones.append(round(pres*0.00689476,1))#se guardan y convierten los valor de presion a MPa
+print('Los puntos (p,t) obtenidos, son:\n')
+print("Presión , Tdisociación ")
+print("  MPa  ,  ºC ")
+for i in range(0,iter):#impresion de puntos(p,t)
+    print("(",presiones[i],",",tempdis[i],")")
